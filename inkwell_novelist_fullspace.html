@@ -1,0 +1,489 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+--ink:#1a0a2e;--ink2:#3d1f6e;--gold:#f5a623;--rose:#e8547a;--mint:#3dd9b3;--sky:#4fb5e6;
+--cream:#fffdf7;--card:#fff9f0;--border:#e8dfc8;--muted:#8a7a6b;--tag-bg:#fef3e2;--tag-txt:#b8731a;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink)}
+.app{display:grid;grid-template-columns:200px 1fr;grid-template-rows:56px 1fr;min-height:100vh}
+.topbar{grid-column:1/-1;background:var(--ink);display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:3px solid var(--gold)}
+.logo{font-family:'Playfair Display',serif;font-size:20px;color:var(--cream);display:flex;align-items:center;gap:8px}
+.logo span{color:var(--gold)}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.avatar{width:32px;height:32px;border-radius:50%;background:#7c4dcc;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;cursor:pointer}
+.top-btn{background:var(--gold);color:var(--ink);border:none;border-radius:20px;padding:6px 16px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer}
+.top-btn:hover{opacity:.85}
+.sidebar{background:var(--ink2);padding:16px 0;display:flex;flex-direction:column;gap:2px}
+.nav-label{font-size:10px;letter-spacing:2px;color:#9d8cc4;padding:10px 16px 3px;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 16px;cursor:pointer;color:#c4b5e8;font-size:13px;border-left:3px solid transparent;transition:all .15s}
+.nav-item:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav-item.active{background:rgba(245,166,35,.12);color:var(--gold);border-left-color:var(--gold)}
+.nav-item i{font-size:15px}
+.nbadge{background:var(--rose);color:#fff;font-size:10px;padding:1px 6px;border-radius:8px;margin-left:4px}
+.sidebar-foot{margin-top:auto;padding:14px 16px;border-top:1px solid rgba(255,255,255,.1);font-size:11px;color:#9d8cc4;line-height:1.6}
+.main{background:var(--cream);overflow-y:auto}
+.panel{display:none;flex-direction:column}
+.panel.active{display:flex}
+
+/* ─── DASHBOARD ─── */
+.dash-wrap{padding:24px;display:flex;flex-direction:column;gap:20px}
+.dash-hero{background:var(--ink);border-radius:16px;padding:24px 28px;color:#fff;position:relative;overflow:hidden}
+.dash-hero::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(245,166,35,.03) 0,rgba(245,166,35,.03) 1px,transparent 1px,transparent 18px)}
+.dash-hero-row{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px;position:relative;z-index:1}
+.dash-greeting{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;line-height:1.2;margin-bottom:5px}
+.dash-greeting em{color:var(--gold);font-style:italic}
+.dash-sub{font-size:12px;color:#c4b5e8}
+.streak-box{background:rgba(245,166,35,.15);border:1px solid rgba(245,166,35,.3);border-radius:12px;padding:10px 14px;text-align:center;flex-shrink:0}
+.streak-n{font-family:'Playfair Display',serif;font-size:26px;color:var(--gold);font-weight:700;line-height:1}
+.streak-l{font-size:10px;color:#c4b5e8;margin-top:2px}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;position:relative;z-index:1}
+.stat-c{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:10px 12px}
+.stat-c .n{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:#fff}
+.stat-c .l{font-size:11px;color:#9d8cc4;margin-top:1px}
+.stat-c .t{font-size:10px;color:var(--mint);margin-top:2px}
+.quote-band{background:var(--ink2);border-radius:12px;padding:12px 16px}
+.quote-band blockquote{font-family:'Playfair Display',serif;font-size:13px;font-style:italic;color:#e4d9ff;line-height:1.6}
+.quote-band cite{font-size:11px;color:var(--gold);display:block;margin-top:5px}
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.section-title{font-family:'Playfair Display',serif;font-size:14px;color:var(--ink);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+.section-title a{font-family:'DM Sans',sans-serif;font-size:11px;color:var(--rose);cursor:pointer;font-weight:400}
+.mood-row{display:flex;gap:6px;margin-bottom:0}
+.mood-chip{flex:1;background:var(--card);border:1px solid var(--border);border-radius:9px;padding:8px 4px;text-align:center;cursor:pointer;transition:all .15s;font-size:17px}
+.mood-chip p{font-size:10px;color:var(--muted);margin-top:3px}
+.mood-chip.sel,.mood-chip:hover{background:var(--ink);border-color:var(--ink)}
+.mood-chip.sel p,.mood-chip:hover p{color:#c4b5e8}
+.btl-item{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:8px;transition:transform .12s}
+.btl-item:hover{transform:translateX(3px)}
+.btl-cover{width:34px;height:44px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.btl-info{flex:1;min-width:0}
+.btl-title{font-family:'Playfair Display',serif;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btl-meta{font-size:10px;color:var(--muted);margin-top:1px}
+.btl-prog{height:3px;background:#e8dfc8;border-radius:2px;margin-top:5px;overflow:hidden}
+.btl-fill{height:100%;border-radius:2px;background:var(--rose)}
+.badge{font-size:10px;padding:2px 7px;border-radius:8px;white-space:nowrap}
+.badge.draft{background:#f3eeff;color:#7c4dcc}
+.badge.pub{background:#e6faf4;color:#2a9d6e}
+.badge.ai{background:#fff0f5;color:#c0395a}
+.act-item{display:flex;align-items:flex-start;gap:8px;padding:9px 10px;background:var(--card);border:1px solid var(--border);border-radius:9px;margin-bottom:7px}
+.act-dot{width:7px;height:7px;border-radius:50%;margin-top:4px;flex-shrink:0}
+.act-text{font-size:11px;color:var(--ink);line-height:1.5}
+.act-time{font-size:10px;color:var(--muted);margin-top:1px}
+
+/* ─── AI NOVELIST ─── */
+.novelist-wrap{display:flex;flex-direction:column;height:100%}
+.novelist-top{padding:18px 24px 0}
+.novelist-top h2{font-family:'Playfair Display',serif;font-size:18px;color:var(--ink)}
+.novelist-top p{font-size:12px;color:var(--muted);margin-top:3px}
+.novelist-body{display:grid;grid-template-columns:300px 1fr;gap:0;flex:1;min-height:0}
+
+/* Config sidebar */
+.config-col{background:var(--card);border-right:1px solid var(--border);padding:18px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+.config-section-title{font-size:12px;font-weight:500;color:var(--ink2);margin-bottom:6px;display:flex;align-items:center;gap:5px}
+.config-section-title i{color:var(--rose);font-size:14px}
+.form-label{font-size:11px;font-weight:500;color:var(--ink2);margin-bottom:4px;display:block}
+.form-input,.form-select,.form-textarea{width:100%;background:#fff;border:1.5px solid var(--border);border-radius:8px;padding:7px 10px;font-size:12px;font-family:'DM Sans',sans-serif;color:var(--ink);outline:none}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--rose)}
+.form-textarea{resize:vertical;min-height:64px;line-height:1.6}
+.inspo-tag{display:flex;align-items:center;gap:6px;background:var(--tag-bg);border:1px solid #f0d8b0;border-radius:7px;padding:5px 8px;font-size:11px;color:var(--tag-txt);margin-bottom:5px}
+.inspo-tag i{font-size:13px;cursor:pointer;margin-left:auto;color:var(--muted)}
+.inspo-tag i:hover{color:var(--rose)}
+.add-inspo{display:flex;gap:5px;margin-top:2px}
+.add-inspo input{flex:1}
+.add-inspo button{background:var(--ink2);color:#fff;border:none;border-radius:7px;padding:0 10px;font-size:18px;cursor:pointer;line-height:1}
+.trope-chips{display:flex;flex-wrap:wrap;gap:5px}
+.trope{background:#fff;border:1px solid var(--border);border-radius:14px;font-size:11px;padding:3px 9px;color:var(--ink2);cursor:pointer;transition:all .12s}
+.trope:hover,.trope.on{background:var(--rose);color:#fff;border-color:var(--rose)}
+.gen-btn{width:100%;background:var(--ink);color:#fff;border:none;border-radius:10px;padding:13px;font-size:14px;font-family:'DM Sans',sans-serif;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .2s;margin-top:4px}
+.gen-btn:hover{opacity:.85}
+
+/* Output col */
+.output-col{display:flex;flex-direction:column;min-height:0}
+.output-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px;text-align:center}
+.output-empty i{font-size:52px;color:var(--border);display:block;margin-bottom:16px}
+.output-empty h3{font-family:'Playfair Display',serif;font-size:17px;color:var(--ink);margin-bottom:8px}
+.output-empty p{font-size:13px;color:var(--muted);max-width:300px;margin:0 auto 20px}
+.output-empty .gen-btn{max-width:200px}
+
+/* Generation in progress */
+.gen-header{background:var(--ink);padding:14px 20px;display:flex;align-items:center;gap:12px;flex-shrink:0}
+.gen-title{font-family:'Playfair Display',serif;color:#fff;font-size:15px;flex:1}
+.gen-badge{background:rgba(232,84,122,.3);border:1px solid var(--rose);color:#ffb3c6;font-size:10px;padding:3px 9px;border-radius:8px}
+.phases-area{padding:16px 20px;flex-shrink:0;background:var(--card);border-bottom:1px solid var(--border)}
+.phase-item{display:flex;align-items:flex-start;gap:10px;padding:9px 12px;border-radius:9px;background:#fff;border:1px solid var(--border);margin-bottom:7px;transition:all .25s}
+.phase-item:last-child{margin-bottom:0}
+.phase-item.active{border-color:var(--rose);background:#fff8fb}
+.phase-item.done{background:#f0faf6;border-color:#a8e6ce}
+.phase-icon{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;background:#f0e8ff;color:var(--ink2)}
+.phase-item.active .phase-icon{background:var(--rose);color:#fff}
+.phase-item.done .phase-icon{background:#3bb37a;color:#fff}
+.phase-label{font-size:12px;font-weight:500;color:var(--ink)}
+.phase-desc{font-size:11px;color:var(--muted);margin-top:1px;line-height:1.4}
+.phase-item.done .phase-label{color:#2a9d6e}
+
+/* Novel reader */
+.novel-reader{flex:1;display:flex;flex-direction:column;min-height:0}
+.reader-toolbar{padding:12px 20px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex-shrink:0}
+.reader-toolbar-title{font-family:'Playfair Display',serif;font-size:14px;color:var(--ink);flex:1;min-width:120px}
+.ch-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.ch-tab{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px 14px;font-size:12px;font-family:'DM Sans',sans-serif;color:var(--ink2);cursor:pointer;transition:all .15s;white-space:nowrap}
+.ch-tab.on{background:var(--ink2);color:#fff;border-color:var(--ink2)}
+.ch-tab:hover:not(.on){background:#f0e8ff}
+.prose-area{flex:1;overflow-y:auto;padding:28px 40px;background:#fff}
+.chapter-heading{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--ink);margin-bottom:6px}
+.chapter-sub{font-size:12px;color:var(--muted);margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+.prose-text{font-family:'Playfair Display',serif;font-size:15px;line-height:2;color:var(--ink)}
+.prose-text p{margin-bottom:18px}
+.prose-text em{font-style:italic;color:var(--ink2)}
+.reader-footer{padding:12px 20px;background:var(--card);border-top:1px solid var(--border);display:flex;align-items:center;gap:8px;flex-shrink:0;flex-wrap:wrap}
+.action-btn{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:7px 14px;font-size:12px;color:var(--ink2);cursor:pointer;display:flex;align-items:center;gap:5px;font-family:'DM Sans',sans-serif;white-space:nowrap;transition:background .15s}
+.action-btn:hover{background:#f0e8ff}
+.action-btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.action-btn.primary:hover{opacity:.85}
+.word-count{margin-left:auto;font-size:11px;color:var(--muted)}
+
+.loading-dots{display:inline-flex;gap:3px;vertical-align:middle}
+.loading-dots span{width:5px;height:5px;border-radius:50%;background:var(--rose);animation:dot 1.2s infinite}
+.loading-dots span:nth-child(2){animation-delay:.2s}
+.loading-dots span:nth-child(3){animation-delay:.4s}
+@keyframes dot{0%,80%,100%{transform:scale(.6);opacity:.4}40%{transform:scale(1);opacity:1}}
+</style>
+
+<h2 class="sr-only">Inkwell — writer portal with creative dashboard and AI novelist</h2>
+
+<div class="app">
+  <div class="topbar">
+    <div class="logo"><i class="ti ti-feather" style="color:var(--gold);font-size:19px" aria-hidden="true"></i> Ink<span>well</span></div>
+    <div class="topbar-right">
+      <button class="top-btn" onclick="switchPanel('novelist')"><i class="ti ti-robot" style="font-size:12px"></i> AI Novelist</button>
+      <div class="avatar">AS</div>
+    </div>
+  </div>
+
+  <div class="sidebar">
+    <div class="nav-label">Main</div>
+    <div class="nav-item active" onclick="switchPanel('dashboard')"><i class="ti ti-layout-dashboard" aria-hidden="true"></i> Dashboard</div>
+    <div class="nav-item" onclick="switchPanel('novelist')"><i class="ti ti-robot" aria-hidden="true"></i> AI Novelist <span class="nbadge">New</span></div>
+    <div class="nav-item" onclick="switchPanel('studio')"><i class="ti ti-pencil" aria-hidden="true"></i> Writing Studio</div>
+    <div class="nav-item" onclick="switchPanel('covergen')"><i class="ti ti-photo" aria-hidden="true"></i> Cover Generator</div>
+    <div class="nav-item" onclick="switchPanel('summary')"><i class="ti ti-file-text" aria-hidden="true"></i> AI Summariser</div>
+    <div class="nav-label">Store</div>
+    <div class="nav-item" onclick="switchPanel('requests')"><i class="ti ti-message-circle" aria-hidden="true"></i> Requests <span class="nbadge">5</span></div>
+    <div class="nav-item" onclick="switchPanel('earnings')"><i class="ti ti-coin" aria-hidden="true"></i> Earnings</div>
+    <div class="sidebar-foot">Words this month<br><strong style="color:var(--mint)">24,580</strong><br>Streak: <strong style="color:var(--gold)">12 days 🔥</strong></div>
+  </div>
+
+  <div class="main" id="main-panels">
+
+    <!-- ══ DASHBOARD ══ -->
+    <div class="panel active" id="panel-dashboard">
+      <div class="dash-wrap">
+        <div class="dash-hero">
+          <div class="dash-hero-row">
+            <div>
+              <div class="dash-greeting">Good evening, <em>Amara</em> ✨<br>Your stories are waiting.</div>
+              <div class="dash-sub">3 drafts in progress · 5 reader requests · Last wrote 2 hrs ago</div>
+            </div>
+            <div class="streak-box">
+              <div class="streak-n">12</div>
+              <div class="streak-l">day streak 🔥</div>
+            </div>
+          </div>
+          <div class="stats-row">
+            <div class="stat-c"><div class="n">7</div><div class="l">Published</div><div class="t">↑ 2 this month</div></div>
+            <div class="stat-c"><div class="n">1,284</div><div class="l">Readers</div><div class="t">↑ 136 new</div></div>
+            <div class="stat-c"><div class="n">₹42,800</div><div class="l">Earnings</div><div class="t">↑ 18%</div></div>
+            <div class="stat-c"><div class="n">4.8★</div><div class="l">Avg rating</div><div class="t">94 reviews</div></div>
+          </div>
+        </div>
+
+        <div class="quote-band">
+          <blockquote id="q-text">"There is no greater agony than bearing an untold story inside you."</blockquote>
+          <cite id="q-author">— Maya Angelou</cite>
+        </div>
+
+        <div>
+          <div class="section-title">Today's writing mood</div>
+          <div class="mood-row">
+            <div class="mood-chip sel" onclick="pickMood(this)"><div>🌑</div><p>Dark & tense</p></div>
+            <div class="mood-chip" onclick="pickMood(this)"><div>🌹</div><p>Romantic</p></div>
+            <div class="mood-chip" onclick="pickMood(this)"><div>⚡</div><p>Action</p></div>
+            <div class="mood-chip" onclick="pickMood(this)"><div>🌿</div><p>Reflective</p></div>
+            <div class="mood-chip" onclick="pickMood(this)"><div>🎭</div><p>Dramatic</p></div>
+          </div>
+        </div>
+
+        <div class="dash-grid">
+          <div>
+            <div class="section-title">Your books <a onclick="switchPanel('studio')">+ new</a></div>
+            <div class="btl-item" onclick="switchPanel('studio')">
+              <div class="btl-cover" style="background:#1a0a2e">🌙</div>
+              <div class="btl-info"><div class="btl-title">The Midnight Garden</div><div class="btl-meta">Fantasy · 68,400 words · 82%</div><div class="btl-prog"><div class="btl-fill" style="width:82%"></div></div></div>
+              <span class="badge draft">Draft</span>
+            </div>
+            <div class="btl-item">
+              <div class="btl-cover" style="background:#0a3055">🌊</div>
+              <div class="btl-info"><div class="btl-title">Tides of Tomorrow</div><div class="btl-meta">Sci-Fi · 41,200 words · 50%</div><div class="btl-prog"><div class="btl-fill" style="width:50%;background:var(--sky)"></div></div></div>
+              <span class="badge draft" style="background:#fff0e0;color:#b8731a">Review</span>
+            </div>
+            <div class="btl-item">
+              <div class="btl-cover" style="background:#6b2d0f">🍂</div>
+              <div class="btl-info"><div class="btl-title">Autumn Letters</div><div class="btl-meta">Romance · 95,000 words</div><div class="btl-prog"><div class="btl-fill" style="width:100%;background:#3bb37a"></div></div></div>
+              <span class="badge pub">Live</span>
+            </div>
+            <div class="btl-item" onclick="switchPanel('novelist')">
+              <div class="btl-cover" style="background:#2d0a2e">🤖</div>
+              <div class="btl-info"><div class="btl-title">Shadows of the Unseen</div><div class="btl-meta">AI-generated · 84,200 words</div><div class="btl-prog"><div class="btl-fill" style="width:100%;background:var(--rose)"></div></div></div>
+              <span class="badge ai">AI Novel</span>
+            </div>
+          </div>
+          <div>
+            <div class="section-title">Recent activity</div>
+            <div class="act-item"><div class="act-dot" style="background:var(--mint)"></div><div><div class="act-text"><strong>New request</strong> — 55 readers want YA horror with South Asian folklore</div><div class="act-time">12 min ago</div></div></div>
+            <div class="act-item"><div class="act-dot" style="background:var(--gold)"></div><div><div class="act-text"><strong>Review received</strong> — "Autumn Letters made me cry three times." ★★★★★</div><div class="act-time">1 hour ago</div></div></div>
+            <div class="act-item"><div class="act-dot" style="background:var(--rose)"></div><div><div class="act-text"><strong>Payout processed</strong> — ₹8,600 sent to your account</div><div class="act-time">Yesterday</div></div></div>
+            <div class="act-item"><div class="act-dot" style="background:var(--sky)"></div><div><div class="act-text"><strong>AI novel complete</strong> — "Shadows of the Unseen" is ready to review</div><div class="act-time">2 days ago</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ AI NOVELIST ══ -->
+    <div class="panel" id="panel-novelist" style="height:calc(100vh - 56px)">
+      <div class="novelist-wrap">
+        <div class="novelist-top" style="padding:16px 24px 12px;border-bottom:1px solid var(--border);background:#fff;flex-shrink:0">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div>
+              <h2 style="font-family:'Playfair Display',serif;font-size:18px;color:var(--ink)">AI Novelist</h2>
+              <p style="font-size:12px;color:var(--muted);margin-top:2px">Add books you love, set your style, and let the AI write an entire novel for you.</p>
+            </div>
+            <button class="gen-btn" style="width:auto;padding:10px 22px;font-size:13px" onclick="startGeneration()"><i class="ti ti-sparkles" aria-hidden="true"></i> Generate Novel</button>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:300px 1fr;flex:1;min-height:0;overflow:hidden">
+
+          <!-- Config col -->
+          <div class="config-col">
+            <div>
+              <div class="config-section-title"><i class="ti ti-books" aria-hidden="true"></i> Inspiration books</div>
+              <p style="font-size:11px;color:var(--muted);margin-bottom:8px">The AI studies these books' style, tone, and pacing to write like them.</p>
+              <div id="inspo-list">
+                <div class="inspo-tag">📖 Haunting Adeline — H.D. Carlton<i class="ti ti-x" onclick="removeInspo(this)" aria-label="remove"></i></div>
+                <div class="inspo-tag">📖 God of Malice — Rina Kent<i class="ti ti-x" onclick="removeInspo(this)" aria-label="remove"></i></div>
+                <div class="inspo-tag">📖 Corrupt — Penelope Douglas<i class="ti ti-x" onclick="removeInspo(this)" aria-label="remove"></i></div>
+              </div>
+              <div class="add-inspo">
+                <input class="form-input" id="inspo-input" placeholder="Add book + author...">
+                <button onclick="addInspo()">+</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="config-section-title"><i class="ti ti-tag" aria-hidden="true"></i> Genre</div>
+              <select class="form-select" id="novel-genre">
+                <option>Dark Romance</option>
+                <option>Psychological Thriller</option>
+                <option>Gothic Horror</option>
+                <option>Fantasy</option>
+                <option>Mafia / Crime Romance</option>
+                <option>YA</option>
+                <option>Sci-Fi</option>
+              </select>
+            </div>
+
+            <div>
+              <div class="config-section-title"><i class="ti ti-bulb" aria-hidden="true"></i> Your core idea</div>
+              <textarea class="form-textarea" id="novel-idea" placeholder="Optional — e.g. A morally grey billionaire obsessed with a woman who keeps outsmarting him..."></textarea>
+            </div>
+
+            <div>
+              <div class="config-section-title"><i class="ti ti-heart" aria-hidden="true"></i> Tropes</div>
+              <div class="trope-chips">
+                <div class="trope on" onclick="toggleTrope(this)">Stalker romance</div>
+                <div class="trope on" onclick="toggleTrope(this)">Enemies to lovers</div>
+                <div class="trope" onclick="toggleTrope(this)">Forced proximity</div>
+                <div class="trope" onclick="toggleTrope(this)">Dark academia</div>
+                <div class="trope on" onclick="toggleTrope(this)">Morally grey hero</div>
+                <div class="trope" onclick="toggleTrope(this)">Second chance</div>
+                <div class="trope" onclick="toggleTrope(this)">Fake dating</div>
+                <div class="trope on" onclick="toggleTrope(this)">Obsession</div>
+              </div>
+            </div>
+
+            <div>
+              <div class="config-section-title"><i class="ti ti-book" aria-hidden="true"></i> Novel length</div>
+              <select class="form-select">
+                <option>Full novel (80,000 – 100,000 words)</option>
+                <option>Novella (40,000 – 60,000 words)</option>
+                <option>Short story (10,000 – 20,000 words)</option>
+              </select>
+            </div>
+
+            <div>
+              <div class="config-section-title"><i class="ti ti-eye" aria-hidden="true"></i> POV</div>
+              <select class="form-select">
+                <option>Dual POV (hero + heroine)</option>
+                <option>First person — heroine</option>
+                <option>Third person limited</option>
+              </select>
+            </div>
+
+            <button class="gen-btn" onclick="startGeneration()">
+              <i class="ti ti-sparkles" aria-hidden="true"></i> Generate Full Novel
+            </button>
+          </div>
+
+          <!-- Output col -->
+          <div class="output-col" id="output-col">
+            <div class="output-empty">
+              <i class="ti ti-feather" aria-hidden="true"></i>
+              <h3>Your novel lives here</h3>
+              <p>Configure your preferences on the left, then hit Generate Full Novel to begin.</p>
+              <button class="gen-btn" onclick="startGeneration()"><i class="ti ti-sparkles" aria-hidden="true"></i> Generate Now</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Stub panels -->
+    <div class="panel" id="panel-studio" style="padding:40px;text-align:center;color:var(--muted)"><i class="ti ti-pencil" style="font-size:36px;display:block;margin-bottom:10px;color:var(--border)" aria-hidden="true"></i>Writing Studio</div>
+    <div class="panel" id="panel-covergen" style="padding:40px;text-align:center;color:var(--muted)"><i class="ti ti-photo" style="font-size:36px;display:block;margin-bottom:10px;color:var(--border)" aria-hidden="true"></i>Cover Generator</div>
+    <div class="panel" id="panel-summary" style="padding:40px;text-align:center;color:var(--muted)"><i class="ti ti-file-text" style="font-size:36px;display:block;margin-bottom:10px;color:var(--border)" aria-hidden="true"></i>AI Summariser</div>
+    <div class="panel" id="panel-requests" style="padding:40px;text-align:center;color:var(--muted)"><i class="ti ti-message-circle" style="font-size:36px;display:block;margin-bottom:10px;color:var(--border)" aria-hidden="true"></i>Book Requests</div>
+    <div class="panel" id="panel-earnings" style="padding:40px;text-align:center;color:var(--muted)"><i class="ti ti-coin" style="font-size:36px;display:block;margin-bottom:10px;color:var(--border)" aria-hidden="true"></i>Earnings</div>
+  </div>
+</div>
+
+<script>
+function switchPanel(id){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  const order=['dashboard','novelist','studio','covergen','summary','requests','earnings'];
+  const idx=order.indexOf(id);
+  if(idx>=0)document.querySelectorAll('.nav-item')[idx].classList.add('active');
+}
+function pickMood(el){document.querySelectorAll('.mood-chip').forEach(c=>c.classList.remove('sel'));el.classList.add('sel')}
+function toggleTrope(el){el.classList.toggle('on')}
+function removeInspo(el){el.closest('.inspo-tag').remove()}
+function addInspo(){
+  const inp=document.getElementById('inspo-input'),v=inp.value.trim();
+  if(!v)return;
+  const d=document.createElement('div');d.className='inspo-tag';
+  d.innerHTML='📖 '+v+'<i class="ti ti-x" onclick="removeInspo(this)" aria-label="remove"></i>';
+  document.getElementById('inspo-list').appendChild(d);inp.value='';
+}
+const quotes=[
+  {q:"There is no greater agony than bearing an untold story inside you.",a:"Maya Angelou"},
+  {q:"Start writing, no matter what. The water does not flow until the faucet is turned on.",a:"Louis L'Amour"},
+  {q:"You can always edit a bad page. You can't edit a blank page.",a:"Jodi Picoult"},
+  {q:"If there's a book that you want to read, but it hasn't been written yet, you must write it.",a:"Toni Morrison"},
+  {q:"A writer only begins a book. A reader finishes it.",a:"Samuel Johnson"},
+];
+let qi=0;
+setInterval(()=>{qi=(qi+1)%quotes.length;document.getElementById('q-text').textContent='"'+quotes[qi].q+'"';document.getElementById('q-author').textContent='— '+quotes[qi].a;},7000);
+
+const phases=[
+  {icon:'ti-brain',label:'Analysing inspiration',desc:'Reading style, tone, pacing from your chosen books'},
+  {icon:'ti-users',label:'Building characters',desc:'Creating protagonist, antagonist & supporting cast with deep backstories'},
+  {icon:'ti-map',label:'Plotting the arc',desc:'Designing 3-act structure, chapter beats, and emotional climaxes'},
+  {icon:'ti-world',label:'World-building',desc:'Establishing setting, atmosphere, and sensory details'},
+  {icon:'ti-pencil',label:'Writing all chapters',desc:'Generating full prose — dialogue, inner monologue, scene description'},
+  {icon:'ti-check',label:'Final polish',desc:'Consistency check, pacing refinement, title generation'},
+];
+
+const chapters={
+  1:{title:'Chapter One',sub:'The Watcher in the Rain — 3,200 words',prose:`<p>She noticed him before he noticed her — or so she believed.</p><p>The rain had come without warning, turning the streets of Hargrove into rivers of silver light. Nadia Voss ducked beneath the awning of a closed bookstore, pressing her back to the glass, pulling her coat tighter around her shoulders. That was when she felt it: the unmistakable certainty of being watched.</p><p>She scanned the street. Cabs. A woman walking a terrier. The usual midnight geography of a city that never quite slept. Nothing alarming. Nothing wrong.</p><p>And yet the feeling persisted — a low, steady pressure at the base of her skull, like a finger pressed gently but firmly against skin.</p><p>She began to walk.</p><p>She did not look back. She had learned, over the years, that looking back was an invitation. That the thing watching you always took it as permission to step closer.</p><p>The rain intensified. She counted her steps — a habit her therapist had given her, years ago, for moments exactly like this. One, two, three, four. The street lamp ahead flickered once, then steadied. Five, six, seven.</p><p>A black car sat idling at the kerb she was about to cross.</p><p>She stopped.</p><p>The window was down despite the rain. In the gap, barely visible, was the outline of a man — still as something carved from the dark itself, watching her with an attention so total it felt physical.</p><p>She should have crossed the street. She should have called someone. She should have done any of the ten reasonable things a reasonable woman would do in this situation.</p><p>Instead, she met his eyes.</p><p>Even at that distance, even in the rain, she felt it — the precise moment when being seen became something else entirely. Something closer to being <em>claimed</em>.</p><p>The car pulled away.</p><p>She stood in the rain for a long time afterward, not moving, not counting, not thinking of anything except the way he had looked at her — like she was the answer to a question he had been asking for a very long time.</p>`},
+  2:{title:'Chapter Two',sub:'The Coffee and the Receipt — 2,900 words',prose:`<p>His name, she learned three days later, was Caelan Morrow.</p><p>She learned this because he told her himself — leaning against the doorframe of the coffee shop where she worked Thursday mornings, wearing an expression that said he had stood in many doorframes, waiting for many different women, and had always gotten what he came for.</p><p>She did not give him her name.</p><p>She gave him a medium black coffee and told him the total was four twenty. He left six dollars and walked out without waiting for the change.</p><p>On the back of the receipt, in handwriting that was far too confident for someone who had just met her, he had written: <em>I already know your name, Nadia.</em></p><p>She stood at the counter for a long time, holding the receipt. Around her the morning rush moved and surged and called out orders. She was aware of none of it.</p><p>She was thinking about the rain. About the car. About the way he had looked at her as though she had already agreed to something she didn't yet know she was agreeing to.</p><p>She threw the receipt away.</p><p>He came back the next Thursday. And the one after that.</p><p>He never ordered anything different. He never stayed longer than it took to drink a cup of coffee standing at the window, looking out at the street with the air of a man waiting for something he was absolutely certain was coming. He tipped the same amount every time — not generous, not insulting. Precise. Deliberate.</p><p>On the fourth visit, he left a note on the cup itself, written in black marker: <em>You threw away the last one.</em></p><p>Nadia stared at the cup. Then she looked up, but he was already gone, and the door was swinging shut behind him, and the street outside was as blank and indifferent as it always was.</p><p>She did not throw this one away.</p>`},
+  3:{title:'Chapter Three',sub:'The Rooftop — 3,100 words',prose:`<p>"You should be afraid of me," he said.</p><p>They were standing on the rooftop of the Aldane building, twenty-two floors above the city. She had no memory of agreeing to come here. She had every memory of saying no.</p><p>"I know," she said.</p><p>He turned to look at her then — really look, the way she had started to suspect he always did, like she was a problem he was cataloguing rather than a person he was speaking to. He studied her face with the same focused, unhurried attention he gave to everything, as though there was no universe in which she could surprise him.</p><p>She found that she desperately wanted to surprise him.</p><p>"And yet," he said, "you're still here."</p><p>The wind came off the water and cut through her coat. Below them the city pulsed with its usual indifferent energy — ten thousand lit windows, ten thousand lives happening in parallel, none of them aware that on this rooftop a woman was standing very close to a man who terrified her and could not make herself step away.</p><p>"I wanted to see if you'd actually show up," she said. It was almost the truth.</p><p>"And now that you have?"</p><p>She looked at him. The city light caught the sharp line of his jaw, the controlled stillness of his posture — a man who had learned, somewhere along the way, to make stillness into a kind of power. She had known men like that. She had kept her distance from all of them.</p><p>She had not kept her distance from Caelan Morrow.</p><p>"Now I'm wondering," she said carefully, "what you want."</p><p>He was quiet for long enough that she started to think he wouldn't answer. Then he looked away, out over the city, and when he spoke his voice was very even.</p><p>"Everything," he said. "I want everything, Nadia. I thought I'd made that clear."</p><p>The lightning fractured the sky to the east. She felt the thunder in her sternum before she heard it.</p><p>She did not move.</p><p>Neither did he.</p>`},
+};
+
+let phaseIdx=0;
+
+function startGeneration(){
+  switchPanel('novelist');
+  const genre=document.getElementById('novel-genre').value;
+  const col=document.getElementById('output-col');
+  phaseIdx=0;
+
+  col.innerHTML=`
+  <div style="flex-shrink:0">
+    <div class="gen-header">
+      <div class="gen-title" id="gen-title">Generating your novel <span class="loading-dots"><span></span><span></span><span></span></span></div>
+      <div class="gen-badge">${genre}</div>
+    </div>
+    <div class="phases-area" id="phases-area">
+      ${phases.map((p,i)=>`
+      <div class="phase-item" id="ph-${i}">
+        <div class="phase-icon"><i class="ti ${p.icon}" aria-hidden="true"></i></div>
+        <div><div class="phase-label">${p.label}</div><div class="phase-desc">${p.desc}</div></div>
+      </div>`).join('')}
+    </div>
+  </div>
+  <div id="novel-reader-area" style="flex:1;display:flex;flex-direction:column;min-height:0;display:none"></div>`;
+
+  runPhases();
+}
+
+function runPhases(){
+  if(phaseIdx>=phases.length){
+    document.getElementById('gen-title').innerHTML='Shadows of the Unseen &nbsp;<span style="font-size:12px;color:var(--mint);font-family:DM Sans,sans-serif;font-style:normal">✓ Complete — 84,200 words</span>';
+    showNovelReader();
+    return;
+  }
+  const el=document.getElementById('ph-'+phaseIdx);
+  el.classList.add('active');
+  el.scrollIntoView({behavior:'smooth',block:'nearest'});
+  const delay=phaseIdx===4?2400:800;
+  setTimeout(()=>{
+    el.classList.remove('active');el.classList.add('done');
+    el.querySelector('.phase-icon').innerHTML='<i class="ti ti-check" aria-hidden="true"></i>';
+    phaseIdx++;runPhases();
+  },delay);
+}
+
+function showNovelReader(){
+  const area=document.getElementById('novel-reader-area');
+  area.style.display='flex';
+  area.style.flexDirection='column';
+  area.style.minHeight='0';
+  area.style.flex='1';
+  area.innerHTML=`
+  <div class="reader-toolbar">
+    <div class="reader-toolbar-title">Shadows of the Unseen</div>
+    <div class="ch-tabs">
+      <button class="ch-tab on" onclick="showCh(1,this)">Chapter 1</button>
+      <button class="ch-tab" onclick="showCh(2,this)">Chapter 2</button>
+      <button class="ch-tab" onclick="showCh(3,this)">Chapter 3</button>
+      <button class="ch-tab" style="opacity:.5;cursor:default" title="28 more chapters generated">Ch 4–30 ▾</button>
+    </div>
+  </div>
+  <div class="prose-area" id="prose-area">
+    <div class="chapter-heading" id="ch-heading">Chapter One</div>
+    <div class="chapter-sub" id="ch-sub">The Watcher in the Rain — 3,200 words</div>
+    <div class="prose-text" id="ch-prose"></div>
+  </div>
+  <div class="reader-footer">
+    <button class="action-btn"><i class="ti ti-download" aria-hidden="true"></i> Export .epub</button>
+    <button class="action-btn"><i class="ti ti-edit" aria-hidden="true"></i> Edit in Studio</button>
+    <button class="action-btn"><i class="ti ti-refresh" aria-hidden="true"></i> Regenerate chapter</button>
+    <button class="action-btn primary"><i class="ti ti-world" aria-hidden="true"></i> Publish to Store</button>
+    <span class="word-count">Chapter 1 of 30 · 84,200 words total</span>
+  </div>`;
+  showCh(1,null);
+}
+
+function showCh(n,btn){
+  if(btn){document.querySelectorAll('.ch-tab').forEach(t=>t.classList.remove('on'));btn.classList.add('on');}
+  const c=chapters[n];
+  if(!c)return;
+  document.getElementById('ch-heading').textContent=c.title;
+  document.getElementById('ch-sub').textContent=c.sub;
+  document.getElementById('ch-prose').innerHTML=c.prose;
+  document.getElementById('prose-area').scrollTop=0;
+}
+</script>
